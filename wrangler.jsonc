@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "campusloop-mcps",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-06-03",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": false,
+  "routes": [{ "pattern": "mcps.campusloop.space", "custom_domain": true }],
+  "vars": {
+    "PUBLIC_URL": "https://mcps.campusloop.space",
+    "EMAIL_FROM": "CampusLoop MCPs <welcome@mail.campusloop.space>"
+  },
+  // OAuth clients, grants and tokens (hashed) for @cloudflare/workers-oauth-provider.
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "fe1fb0ab91c7451da3711894eb4bdde0" }],
+  // Run near Neon (us-east-2): each MCP call does a few DB round trips.
+  "placement": { "mode": "smart" },
+  "observability": { "enabled": true },
+  "upload_source_maps": true
+  // Secrets (wrangler secret put): DATABASE_URL, ENCRYPTION_KEY, CLOUDFLARE_ACCOUNT_ID, EMAIL_API_TOKEN
+}
