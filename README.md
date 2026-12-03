@@ -105,7 +105,7 @@ src/
   lib/crypto.ts     AES-GCM, SHA-256, tokens
   lib/oauth1.ts     OAuth 1.0a HMAC-SHA1 signing for X
   providers/        bluesky, reddit, threads, x, linkedin, instagram, extras (mastodon, telegram, discord)
-  ui/               HTML layout and client snippets
+  ui/               HTML layout, page views, icons and client snippets
 test/               vitest: signing vectors, mocked provider flows, MCP round trips
 ```
 
