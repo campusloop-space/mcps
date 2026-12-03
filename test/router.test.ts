@@ -81,3 +81,23 @@ describe("router mode", () => {
     expect(bad.result.content[0].text).toMatch(/Unknown tool/);
   });
 });
+
+describe("router mode via buildServer wiring", () => {
+  it("hides catalog tools from tools/list but still runs them by name", async () => {
+    const { registerProviderTools, listOnly } = await import("../src/mcp");
+    const build = () => {
+      const m = mockFetch([["POST https://api.telegram.org/botT0K/sendMessage", () => json({ ok: true, result: { message_id: 9 } })]]);
+      const s = new McpServer({ name: "t", version: "1" });
+      const opts = { creds: { bot_token: "T0K", default_chat_id: "@club" }, save: async () => {}, publicUrl: "https://h", fetchImpl: m.fetch };
+      registerRouterTools(s, [telegram], new Map([["telegram", makeRunner(telegram, opts)]]), new Map([["telegram", {}]]), { mode: "router", networks: [], readOnly: false }, "https://h");
+      registerProviderTools(s, telegram, { ...opts, prefix: true });
+      listOnly(s, new Set(["search_tools", "get_tool_schema", "run_read_tool", "run_tool"]));
+      return s;
+    };
+    const list = await rpc(build(), { jsonrpc: "2.0", id: 1, method: "tools/list" });
+    expect(list.result.tools.length).toBe(4);
+    const send = telegram.tools.find((t) => !t.readOnly && /send/.test(t.name))!;
+    const call = await rpc(build(), { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: `telegram_${send.name}`, arguments: { text: "hi" } } });
+    expect(call.result.isError).toBeFalsy();
+  });
+});

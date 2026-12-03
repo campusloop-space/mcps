@@ -159,9 +159,11 @@ export async function buildServer(
       },
     };
     if (router) runners.set(p.id, makeRunner(p, runnerOpts));
-    // Full mode always lists every provider's tools: clients such as Composio snapshot tools/list
-    // once at connect time. Unconnected tools return a "connect at the dashboard" error when called.
-    else registerProviderTools(server, p, { ...runnerOpts, prefix: !scope, readOnlyOnly: options.readOnly });
+    // Full mode lists every provider's tools. Router mode registers them too, but hides them from
+    // tools/list (see hideFromList below): clients such as Composio snapshot tools/list once at
+    // connect time and keep calling tools by name, so those names must keep working.
+    // Unconnected tools return a "connect at the dashboard" error when called.
+    registerProviderTools(server, p, { ...runnerOpts, prefix: !scope, readOnlyOnly: options.readOnly });
   }
 
   if (router) registerRouterTools(server, providers, runners, byProvider, options, env.PUBLIC_URL);
@@ -187,7 +189,22 @@ export async function buildServer(
       }
     );
   }
+  if (router) listOnly(server, new Set(["search_tools", "get_tool_schema", "run_read_tool", "run_tool", "hub_status"]));
   return server;
+}
+
+/**
+ * Router mode: tools/list returns only the meta-tools, while every catalog tool stays callable
+ * by name. Wraps the SDK's own tools/list handler so schemas and annotations stay identical.
+ */
+export function listOnly(server: McpServer, visible: Set<string>) {
+  const proto = server.server as unknown as { _requestHandlers: Map<string, (req: unknown, extra: unknown) => Promise<any>> };
+  const original = proto._requestHandlers.get("tools/list");
+  if (!original) return;
+  proto._requestHandlers.set("tools/list", async (req, extra) => {
+    const res = await original(req, extra);
+    return { ...res, tools: (res.tools as { name: string }[]).filter((t) => visible.has(t.name)) };
+  });
 }
 
 /** The fixed meta-tools of router mode. Their count never grows with the catalog. */
