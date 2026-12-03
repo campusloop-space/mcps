@@ -168,7 +168,7 @@ export function landingView(base: string, user: U, flash: Flash): string {
     ],
     [
       "One URL or one per network?",
-      `<p><code>/mcp</code> gives your client every network at once, with tool names like <code>bluesky_create_post</code>. If you want only one network, use its own URL, such as <code>/reddit/mcp</code>.</p>`,
+      `<p><code>/mcp</code> gives your client every network through five small tools that search the catalog and run what it needs, so adding networks never slows your AI down. Add <code>?networks=bluesky,reddit</code> to limit it, or use one network's own URL, such as <code>/reddit/mcp</code>, to list its tools directly. <a href="/docs#modes">How it works</a>.</p>`,
     ],
     [
       "Are there limits?",
@@ -302,10 +302,26 @@ ${snippetHtml(snippets(base, "/mcp"), "docs")}
 
 <h2 id="endpoints">Endpoints</h2>
 <div class="scroll"><table class="table endpoints"><thead><tr><th>Network</th><th>URL path</th><th class="r">Tools</th></tr></thead><tbody>
-<tr><td><span class="nm">All connected networks</span></td><td><code>/mcp</code></td><td class="r">${TOTAL_TOOLS} + hub_status</td></tr>
+<tr><td><span class="nm">All networks</span></td><td><code>/mcp</code></td><td class="r">5 (finds and runs all ${TOTAL_TOOLS})</td></tr>
 ${PROVIDERS.map((p) => `<tr><td><span class="nm">${networkIcon(p.id)}${esc(p.name)}</span></td><td><code>/${p.id}/mcp</code></td><td class="r">${p.tools.length}</td></tr>`).join("")}
 </tbody></table></div>
-<p class="hint">On <code>/mcp</code> tool names start with the network, like <code>reddit_search</code>. On a single network's URL they do not.</p>
+<p class="hint">A single network's URL lists that network's tools directly.</p>
+
+<h3 id="modes">Why /mcp shows only 5 tools</h3>
+<p>Every tool an MCP server lists is sent to the AI model on every turn. ${TOTAL_TOOLS} tools would cost tens of thousands of tokens per message, make the model pick the wrong tool more often, and go over the tool limit of some clients. So <code>/mcp</code> lists five tools and keeps the rest in a catalog:</p>
+<div class="scroll"><table class="table"><thead><tr><th>Tool</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>search_tools</code></td><td>Finds tools from plain words, like "reply to a reddit comment"</td></tr>
+<tr><td><code>get_tool_schema</code></td><td>Shows the exact arguments of the tools you picked</td></tr>
+<tr><td><code>run_read_tool</code></td><td>Runs a tool that only reads. Your client can allow it without asking.</td></tr>
+<tr><td><code>run_tool</code></td><td>Runs a tool that posts, edits or deletes. Your client asks you first.</td></tr>
+<tr><td><code>hub_status</code></td><td>Which networks you connected</td></tr>
+</tbody></table></div>
+<p>Adding networks never changes this list. Options, added to the URL:</p>
+<div class="scroll"><table class="table"><thead><tr><th>Option</th><th>Effect</th></tr></thead><tbody>
+<tr><td><code>?networks=bluesky,reddit</code></td><td>Only these networks</td></tr>
+<tr><td><code>?readonly=1</code></td><td>No tool can post, edit or delete</td></tr>
+<tr><td><code>?mode=full</code></td><td>List every tool directly, named like <code>reddit_search</code>. Best with few networks, or clients that load tools on demand.</td></tr>
+</tbody></table></div>
 
 <h2 id="tools">Tool reference</h2>
 <div class="ref">${PROVIDERS.map(

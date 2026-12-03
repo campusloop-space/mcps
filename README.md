@@ -4,7 +4,7 @@ Hosted [MCP](https://modelcontextprotocol.io) servers for the social networks th
 
 Live at **https://mcps.campusloop.space**. Sign in with your email, paste credentials for the networks you use, and connect any MCP client by URL.
 
-- One endpoint for everything: `https://mcps.campusloop.space/mcp`. Tool names are prefixed (`bluesky_create_post`, `reddit_search`, ...), plus a `hub_status` tool. Every provider's tools are listed even before you connect it; calling one that is not connected returns a link to the dashboard.
+- One endpoint for everything: `https://mcps.campusloop.space/mcp`. It lists five tools, however many networks exist: `search_tools`, `get_tool_schema`, `run_read_tool` (read-only), `run_tool` (posts, edits, deletes) and `hub_status`. The full catalog stays out of the model's context until a tool is needed, the same pattern as Composio's meta-tools and Anthropic's tool search. URL options: `?networks=bluesky,reddit`, `?readonly=1`, and `?mode=full` to list every tool directly with prefixed names (`bluesky_create_post`).
 - One endpoint per network: `https://mcps.campusloop.space/<provider>/mcp`, with unprefixed names.
 - Auth: OAuth 2.1 (dynamic client registration, Client ID Metadata Documents, PKCE) or an API key sent as `Authorization: Bearer mcps_...` (or `x-api-key: mcps_...`).
 - Transport: Streamable HTTP (stateless, JSON responses).
