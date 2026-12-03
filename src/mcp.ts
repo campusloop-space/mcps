@@ -76,7 +76,10 @@ export async function buildServer(env: Env, auth: AuthProps, scope: string | nul
   );
   const conns = await loadConnections(env, auth.userId, scope ?? undefined);
   const byProvider = new Map(conns.map((c) => [c.provider, c]));
-  const providers = scope ? [getProvider(scope)!] : PROVIDERS.filter((p) => byProvider.has(p.id));
+  // Always list every provider's tools. Clients such as Composio snapshot tools/list once at connect
+  // time, so hiding unconnected providers left them with no tools. Unconnected tools return a
+  // "connect at the dashboard" error when called.
+  const providers = scope ? [getProvider(scope)!] : PROVIDERS;
 
   for (const p of providers) {
     const conn = byProvider.get(p.id);
